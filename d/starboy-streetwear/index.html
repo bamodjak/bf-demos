@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starboy Streetwear — Catalogue</title>
+<meta name="description" content="Streetwear en gros · Prix de gros + prix de vente conseillé · Commandes à l&#39;avance">
+<meta property="og:title" content="Starboy Streetwear"><meta property="og:description" content="Streetwear en gros · Prix de gros + prix de vente conseillé · Commandes à l&#39;avance"><meta property="og:image" content="https://cdn4.telesco.pe/file/NEQ5Q0ONz5YPMSj3oHEonjPzch2zTszl7P940hDTJkCb1gNq3vbJn9bLxUNKLh37zOIBAitYO51B6qb1_5Bk2vsLDPZZBApQbGKYdGKsM9cVtlZQb-HVhKGDUWALxt-Wa_xZ4R3l-MusUJVLGeI2ICTMNQlDBEkXLaPG54pQktrwX3DrhBPCoZ-OKhWPGwPxllyWSmIw__Uu909BBb8KKyb484iZ0is8QvvEEb0W1vAQGnjnNgcnfQxtILHWOjYuNJD9rFa1eyx0ksjEy8tDFn2Ivgn_Oprt9-tGnri8tSpTZAXKjlsp5EqcNcidLGTm0wMbRJoRtyiuQPJ5KfGVOw.jpg">
+<style>
+:root{--accent:#111111;--bg:#f4f6f8;--card:#fff;--text:#17212b;--muted:#707579;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--text);max-width:480px;margin:0 auto;padding-bottom:120px}
+.demoBanner{background:#17212b;color:#fff;text-align:center;padding:8px 12px;font-size:12.5px;letter-spacing:.2px}
+header{background:var(--card);padding:20px 16px 14px;text-align:center;border-bottom:1px solid #e6eaee}
+.avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--accent);background:var(--accent)}
+.avatarFallback{width:76px;height:76px;border-radius:50%;margin:0 auto;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700}
+h1{font-size:21px;margin-top:10px}.tagline{color:var(--muted);font-size:13.5px;margin-top:5px;line-height:1.5}
+.meta{margin-top:9px;font-size:12.5px;color:var(--muted)}.meta a{color:var(--accent);text-decoration:none;font-weight:600}
+.hero{width:100%;height:180px;object-fit:cover;display:block}
+h2{font-size:17px;padding:18px 16px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.07);cursor:pointer;display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:1/1;background:#e9edf1}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tile{width:100%;height:100%;display:flex;align-items:center;justify-content:center}.tile span{color:rgba(255,255,255,.92);font-size:44px;font-weight:800;letter-spacing:1px}
+.badge{position:absolute;top:8px;inset-inline-start:8px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}.badge.sold{background:#dc2626}
+.cardBody{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;flex:1}.cardBody h3{font-size:13.5px;line-height:1.35;flex:1}
+.price{font-weight:800;font-size:15px;color:var(--accent)}.note{font-size:11px;color:var(--muted)}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+.btn.small{padding:8px 10px;font-size:12.5px;margin-top:6px}.btn:disabled{background:#c3ccd4;cursor:not-allowed}.btn.ghost{background:#eef2f5;color:var(--text)}
+.cartBar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid #e6eaee;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:30}
+.cartBar .sum{font-weight:800;font-size:15px;white-space:nowrap}.cartBar .btn{flex:1}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}.sheetCard{background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheetCard h3{font-size:17px;margin-bottom:6px}.sheetCard .desc{color:#3d4750;font-size:14px;line-height:1.55;margin:8px 0}
+.sheetImg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#e9edf1}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.size{border:1.5px solid #d5dce2;border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;background:#fff}.size.sel{border-color:var(--accent);background:var(--accent);color:#fff;font-weight:700}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}input{width:100%;padding:12px;border:1.5px solid #d5dce2;border-radius:12px;font-size:15px}
+.cartItem{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f5;font-size:14px}
+.success{text-align:center;padding:14px 6px}.success .big{font-size:52px}.success h3{font-size:20px;margin:8px 0}.success p{color:var(--muted);font-size:14px;line-height:1.55}
+footer{margin:26px 12px 0;background:#17212b;color:#fff;border-radius:var(--radius);padding:20px 16px;text-align:center}
+footer p{font-size:14.5px;line-height:1.55}footer .btn{margin-top:14px;background:#f5b301;color:#17212b}
+.footNote{text-align:center;color:var(--muted);font-size:11.5px;padding:14px 20px 0;line-height:1.5}
+.starsBox{background:#fff7e0;border:1.5px solid #f5b301;border-radius:14px;padding:14px;text-align:center;margin-top:12px}.starsBox p{font-size:13px;color:#6b5b1e;line-height:1.5;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="demoBanner">🪶 Aperçu démo — construit à partir des posts publics de ton canal</div>
+<header>
+  <img class="avatar" src="https://cdn4.telesco.pe/file/NEQ5Q0ONz5YPMSj3oHEonjPzch2zTszl7P940hDTJkCb1gNq3vbJn9bLxUNKLh37zOIBAitYO51B6qb1_5Bk2vsLDPZZBApQbGKYdGKsM9cVtlZQb-HVhKGDUWALxt-Wa_xZ4R3l-MusUJVLGeI2ICTMNQlDBEkXLaPG54pQktrwX3DrhBPCoZ-OKhWPGwPxllyWSmIw__Uu909BBb8KKyb484iZ0is8QvvEEb0W1vAQGnjnNgcnfQxtILHWOjYuNJD9rFa1eyx0ksjEy8tDFn2Ivgn_Oprt9-tGnri8tSpTZAXKjlsp5EqcNcidLGTm0wMbRJoRtyiuQPJ5KfGVOw.jpg" alt="Starboy Streetwear">
+  <h1>Starboy Streetwear</h1>
+  <p class="tagline">Streetwear en gros · Prix de gros + prix de vente conseillé · Commandes à l&#39;avance</p>
+  <p class="meta">1 754 subscribers sur Telegram · <a href="https://t.me/starboystreetwear">@starboystreetwear</a></p>
+</header>
+<img class="hero" src="https://cdn4.telesco.pe/file/YQxTgTvhJWx-C4-Kd50pO5YYKEWd1JrFY4jpMAZQDXszFEXUToWpbaTwCLVFwOjeCOA2SQvC3NQnFl2SNlxhCcTU7OnzUdl3OQRfMJ6wi_YDt3J7uzrkzCC_cVHXxs-SUVgMyKWJRmUUODQrhSMTvQOtZQkh3Q1rKByas9gCyR_yCfMeIPFThR0WwOVqd2xj8thuDS94nyKRboKYU_dmgYQOQgVefaWvoAtihe3Fk547s5ZeThGCVTsbda47_fKaLo6FLdn_t5Wh8PvvwIDpSPMM2cXeVZxyY3nIJ-HGQpIGbaYuW80ep1nXI57biiagInElGFBurFun-5NLiiwLLA.jpg" alt="">
+<h2>Catalogue</h2>
+<main class="grid">
+    <article class="card" onclick="openProduct(0)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><span>BP</span></div><span class="badge">Promo</span></div>
+      <div class="cardBody"><h3>Bordeau — promotion</h3><div class="price">800 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(0)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(1)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)"><span>PE</span></div></div>
+      <div class="cardBody"><h3>Pantalon en lin beige</h3><div class="price">1 600 DA (gros)</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(1)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(2)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#10b981,#0f766e)"><span>BJ</span></div></div>
+      <div class="cardBody"><h3>Baggy Jogger — noir / gris</h3><div class="price">1 100 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(2)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(3)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)"><span>NM</span></div></div>
+      <div class="cardBody"><h3>Nouveau modèle Molleton — brodé</h3><div class="price">1 400 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(3)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(4)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#f97316,#dc2626)"><span>BS</span></div></div>
+      <div class="cardBody"><h3>Baggy Short</h3><div class="price">900 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(4)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(5)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#334155,#0f172a)"><span>BJ</span></div></div>
+      <div class="cardBody"><h3>Baggy Jogger</h3><div class="price">1 100 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(5)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(6)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#eab308,#b45309)"><span>TO</span></div></div>
+      <div class="cardBody"><h3>T-shirt Oversize 100% coton</h3><div class="price">1 200 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(6)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(7)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#06b6d4,#0369a1)"><span>SB</span></div></div>
+      <div class="cardBody"><h3>Super Baggy Joggers</h3><div class="price">1 300 DA</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(7)">Ajouter au panier</button></div>
+    </article>
+    <article class="card" onclick="openProduct(8)">
+      <div class="thumb"><div class="tile" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><span>CJ</span></div><span class="badge">Quantité limitée</span></div>
+      <div class="cardBody"><h3>Cargo Jeans</h3><div class="price">Prix en privé</div>
+      <button class="btn small"  onclick="event.stopPropagation();addToCart(8)">Ajouter au panier</button></div>
+    </article></main>
+<footer>
+  <p>Construit avec BotFeather — tu veux ça sur ton bot ?</p>
+  <a href="https://t.me/Shoporbbot"><button class="btn">Je veux un bot comme ça → @Shoporbbot</button></a>
+</footer>
+<p class="footNote">Démo de prévisualisation — prix et produits tirés du canal Telegram du vendeur.<br>Contacter le vendeur: DM privé via le canal · <a href="https://t.me/starboystreetwear">@starboystreetwear</a></p>
+<div class="cartBar"><span class="sum" id="cartSum"></span><button class="btn" onclick="openCart()">Panier · Finaliser la commande</button></div>
+
+<div class="sheet" id="productSheet"><div class="sheetCard" id="productCard"></div></div>
+<div class="sheet" id="cartSheet"><div class="sheetCard" id="cartCard"></div></div>
+
+<script>
+const PRODUCTS=[{"id":0,"badge":"Promo","desc":"Quantité limitée. Tailles M, L, XL.","name":"Bordeau — promotion","price":"800 DA","sizes":["M","L","XL"]},{"id":1,"desc":"Coupe oversize. Minimum 4 pièces. Prix de vente conseillé : 1 pc 3 200 DA · 2 pcs 5 600 DA · 3 pcs 7 800 DA. Disponible en 3 couleurs.","name":"Pantalon en lin beige","price":"1 600 DA (gros)","sizes":["S","M","L","XL"]},{"id":2,"desc":"Tissu French Terry. Couleurs : noir, gris.","name":"Baggy Jogger — noir / gris","price":"1 100 DA","sizes":["S","M","L","XL"]},{"id":3,"desc":"Tissu Molleton (ma yethabbebch). Nike brodée + bande blanche + cordon élastique. Minimum 10 pcs (tu choisis).","name":"Nouveau modèle Molleton — brodé","price":"1 400 DA","sizes":["S","M","L"]},{"id":4,"desc":"Prix simple 900 DA · avec logo 1 000 DA. MOQ 8 pcs. Couleurs : noir, gris.","name":"Baggy Short","price":"900 DA","sizes":["S","M","L","XL"]},{"id":5,"desc":"Prix simple 1 100 DA · avec logo 1 200 DA. MOQ 8 pcs. Couleurs : noir, gris.","name":"Baggy Jogger","price":"1 100 DA","sizes":["S","M","L","XL"]},{"id":6,"desc":"100% coton. Prix simple 1 200 DA · avec logo 1 300 DA. MOQ 8 pcs. Couleurs : noir, blanc.","name":"T-shirt Oversize 100% coton","price":"1 200 DA","sizes":["S","M","L","XL"]},{"id":7,"desc":"Tissu molleton (mqattan). Prix simple 1 300 DA · avec logo 1 400 DA. MOQ 8 pcs. Couleurs : noir, gris.","name":"Super Baggy Joggers","price":"1 300 DA","sizes":["M","L","XL"]},{"id":8,"badge":"Quantité limitée","desc":"Intéressé ? Écris en privé — quantité limitée, prix louz.","name":"Cargo Jeans","price":"Prix en privé"}];
+const T={"dir":"ltr","demoBanner":"Aperçu démo — construit à partir des posts publics de ton canal","catalog":"Catalogue","order":"Commander","addCart":"Ajouter au panier","cart":"Panier","checkout":"Finaliser la commande","name":"Nom complet","phone":"Téléphone","city":"Ville / Wilaya","cod":"Paiement à la livraison","placeOrder":"Confirmer la commande","orderReceived":"Commande reçue !","orderReceivedSub":"Ceci est une démo — dans le vrai bot, la commande t’arrive instantanément avec une notification.","payStars":"Payer en Stars ⭐","payStarsSub":"Dans le vrai bot : paiement Stars instantané dans Telegram et accès automatique à la même seconde.","enroll":"S’inscrire","size":"Taille","qty":"Quantité","close":"Fermer","empty":"Panier vide","total":"Total","contactSeller":"Contacter le vendeur","soldOut":"Épuisé","builtWith":"Construit avec BotFeather — tu veux ça sur ton bot ?","wantMine":"Je veux un bot comme ça","demoNote":"Démo de prévisualisation — prix et produits tirés du canal Telegram du vendeur.","subscribers":"sur Telegram","viewChannel":"Canal","details":"Détails","back":"Retour"};
+const DIGITAL=false;
+let cart=[]; let selSize=null;
+function money(){return cart.length? cart.map(c=>PRODUCTS[c.id].price).join(' + ') : '';}
+function renderBar(){document.getElementById('cartSum').textContent = cart.length? ('🛒 '+cart.length) : '';}
+function addToCart(id,size){cart.push({id,size:size||selSize||null});renderBar();openCart();}
+function openProduct(id){const p=PRODUCTS[id];selSize=p.sizes?p.sizes[0]:null;
+  document.getElementById('productCard').innerHTML =
+   (p.img?'<img class="sheetImg" src="'+p.img+'">':'')+
+   '<h3>'+p.name+'</h3><div class="price">'+p.price+'</div>'+(p.priceNote?'<div class="note">'+p.priceNote+'</div>':'')+
+   '<p class="desc">'+(p.desc||'')+'</p>'+
+   (p.sizes?'<label>'+T.size+'</label><div class="sizes">'+p.sizes.map(s=>'<button class="size'+(s===selSize?' sel':'')+'" onclick="pickSize(this,\''+s+'\')">'+s+'</button>').join('')+'</div>':'')+
+   (p.soldOut?'<button class="btn" disabled>'+T.soldOut+'</button>':'<button class="btn" onclick="addToCart('+id+')">'+(DIGITAL?T.enroll:T.addCart)+'</button>')+
+   '<button class="btn ghost" style="margin-top:8px" onclick="closeSheets()">'+T.close+'</button>';
+  document.getElementById('productSheet').classList.add('open');}
+function pickSize(el,s){selSize=s;document.querySelectorAll('.size').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));}
+function openCart(){closeSheets();
+  const items = cart.length? cart.map((c,i)=>'<div class="cartItem"><span>'+PRODUCTS[c.id].name+(c.size?' · '+c.size:'')+'</span><b>'+PRODUCTS[c.id].price+'</b></div>').join('') : '<p class="desc">'+T.empty+'</p>';
+  const form = DIGITAL
+   ? '<div class="starsBox"><button class="btn" onclick="placeOrder()">'+T.payStars+'</button><p>'+T.payStarsSub+'</p></div>'
+   : '<label>'+T.name+'</label><input id="fName" autocomplete="name"><label>'+T.phone+'</label><input id="fPhone" type="tel" autocomplete="tel"><label>'+T.city+'</label><input id="fCity"><p class="desc">💵 '+T.cod+'</p><button class="btn" onclick="placeOrder()">'+T.placeOrder+'</button>';
+  document.getElementById('cartCard').innerHTML='<h3>'+T.cart+'</h3>'+items+(cart.length?form:'')+'<button class="btn ghost" style="margin-top:8px" onclick="closeSheets()">'+T.back+'</button>';
+  document.getElementById('cartSheet').classList.add('open');}
+function placeOrder(){cart=[];
+  document.getElementById('cartCard').innerHTML='<div class="success"><div class="big">✅</div><h3>'+T.orderReceived+'</h3><p>'+T.orderReceivedSub+'</p><a href="https://t.me/Shoporbbot"><button class="btn" style="margin-top:14px">'+T.wantMine+' → @Shoporbbot</button></a><button class="btn ghost" style="margin-top:8px" onclick="closeSheets()">'+T.close+'</button></div>';
+  renderBar();}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeSheets();}));
+renderBar();
+</script>
+</body>
+</html>

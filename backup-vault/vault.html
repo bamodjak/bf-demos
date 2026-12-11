@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbix Backup Vault</title>
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#10141d; --card:#151a26; --card2:#1a2030;
+    --line:#232b3f; --text:#e8ecf4; --muted:#93a0b8; --faint:#64718c;
+    --gold:#e8b64c; --gold2:#f5cf7d; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%}
+  body{background:radial-gradient(900px 500px at 50% -120px,#1c2438 0%,var(--bg) 60%) fixed,var(--bg)}
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+  header.top{display:flex;align-items:center;gap:12px;padding:10px 2px 18px}
+  .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#232c44,#141a29);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px}
+  header.top h1{font-size:20px;margin:0;font-weight:650;letter-spacing:.2px}
+  header.top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  .lockbtn{margin-left:auto}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 6px;font-size:16px;font-weight:650}
+  .card h3{margin:16px 0 8px;font-size:14px;font-weight:650;color:var(--gold2)}
+  .muted{color:var(--muted);font-size:13px;line-height:1.55}
+  .small{font-size:12px;color:var(--faint)}
+  .drop{border:1.5px dashed #33405e;border-radius:var(--radius);padding:26px 16px;text-align:center;
+    background:rgba(20,26,40,.5);cursor:pointer;transition:border-color .15s,background .15s}
+  .drop:hover,.drop.over{border-color:var(--gold);background:rgba(35,30,18,.35)}
+  .drop .big{font-size:15px;font-weight:600}
+  .drop .fname{color:var(--gold2);font-weight:600;word-break:break-all}
+  .tabs{display:flex;gap:8px;margin:16px 0 10px}
+  .tab{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);
+    color:var(--muted);font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+  .tab.active{color:#14100a;background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold)}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+  input[type=text],input[type=password],input[type=search],select{
+    width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);
+    color:var(--text);font-size:15px;outline:none}
+  input:focus,select:focus{border-color:var(--gold)}
+  textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);
+    color:var(--text);font-size:14px;outline:none;min-height:74px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .btn{display:inline-block;padding:12px 18px;border-radius:10px;border:1px solid var(--gold);
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#14100a;font-weight:700;
+    font-size:15px;cursor:pointer;text-align:center}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--gold2);border-color:#3a4a6e}
+  .btn.small{padding:7px 12px;font-size:13px;border-radius:8px}
+  .btn.wide{width:100%;margin-top:16px}
+  .err{display:none;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #5b2b2b;
+    background:rgba(80,25,25,.35);color:#fecaca;font-size:14px;line-height:1.5}
+  .ok{display:none;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #24513a;
+    background:rgba(20,60,38,.35);color:#bbf7d0;font-size:14px;line-height:1.5}
+  .note{margin-top:16px;padding:12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(16,20,29,.7);color:var(--muted);font-size:13px;line-height:1.6}
+  .nav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+  .nav button{padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);
+    color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer}
+  .nav button.active{color:#14100a;background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+  .stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .stat .n{font-size:22px;font-weight:700;color:var(--gold2)}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:480px}
+  th{ text-align:left;padding:10px 12px;color:var(--faint);font-size:11.5px;text-transform:uppercase;
+    letter-spacing:.6px;border-bottom:1px solid var(--line);background:rgba(16,20,29,.6);white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid #1b2334;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr.clickable{cursor:pointer} tr.clickable:hover td{background:rgba(232,182,76,.05)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line)}
+  .pill.ok{color:var(--ok);border-color:#24513a}.pill.bad{color:var(--bad);border-color:#5b2b2b}
+  .pill.warn{color:var(--warn);border-color:#5b4a1e}.pill.dim{color:var(--muted)}
+  .ev{border:1px solid #1b2334;border-radius:10px;padding:10px 12px;margin:8px 0;background:rgba(16,20,29,.55)}
+  .ev .t{font-size:12px;color:var(--faint)}
+  .ev .ty{font-weight:650;font-size:13.5px;color:var(--gold2)}
+  .ev .p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5;word-break:break-word}
+  .filters{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+  @media(min-width:640px){.filters{grid-template-columns:2fr 1fr 1fr}}
+  .revealbox{background:#0a0d13;border:1px solid #3a4a6e;border-radius:10px;padding:10px;margin-top:8px}
+  .keyshow{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;
+    word-break:break-all;color:var(--gold2);background:#0a0d13;border:1px solid #5b4a1e;
+    border-radius:10px;padding:14px;margin:10px 0}
+  .checkrow{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;line-height:1.5}
+  .checkrow input{margin-top:3px;width:18px;height:18px;accent-color:var(--gold)}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .hidden{display:none!important}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #3a4a6e;border-top-color:var(--gold);
+    border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  footer{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🪶</div>
+    <div>
+      <h1>Orbix Backup Vault</h1>
+      <div class="sub">Open your Orbix backup — users, bots, credentials, history.</div>
+    </div>
+    <button id="lockBtn" class="btn ghost small lockbtn hidden">🔒 Lock</button>
+  </header>
+
+  <!-- ============ UNLOCK ============ -->
+  <section id="unlockView">
+    <div class="card">
+      <h2>Open a backup archive</h2>
+      <p class="muted">Pick the <span class="mono">.orbk</span> file Orbix sent you, then unlock it with your passphrase or your recovery key.</p>
+      <div id="drop" class="drop" role="button" tabindex="0">
+        <div class="big">📦 Tap to choose a backup file</div>
+        <div class="muted" style="margin-top:6px">or drag &amp; drop it here</div>
+        <div id="dropName" class="fname" style="margin-top:8px"></div>
+      </div>
+      <input id="fileInput" type="file" accept=".orbk" class="hidden">
+      <div class="tabs">
+        <button id="tabPass" class="tab active">Passphrase</button>
+        <button id="tabRec" class="tab">Recovery key</button>
+      </div>
+      <div id="passPane">
+        <label for="passInput">Backup passphrase</label>
+        <input id="passInput" type="password" autocomplete="current-password" placeholder="Your backup passphrase">
+      </div>
+      <div id="recPane" class="hidden">
+        <label for="recInput">Recovery key</label>
+        <textarea id="recInput" placeholder="XXXX-XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
+      </div>
+      <button id="unlockBtn" class="btn wide" disabled>Unlock backup</button>
+      <div id="unlockErr" class="err"></div>
+      <div class="note">🔒 <b>Everything stays on this device.</b> Decryption happens locally in this page — no file, passphrase, or key is ever sent anywhere. This page works fully offline.</div>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <section id="appView" class="hidden">
+    <nav class="nav" id="mainNav">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="users">Users</button>
+      <button data-view="bots">Bots</button>
+      <button data-view="creds">Credentials</button>
+      <button data-view="history">History</button>
+      <button data-view="export">Export</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+
+    <div id="view-overview" class="view"></div>
+    <div id="view-users" class="view hidden"></div>
+    <div id="view-bots" class="view hidden"></div>
+    <div id="view-creds" class="view hidden"></div>
+    <div id="view-history" class="view hidden"></div>
+    <div id="view-export" class="view hidden"></div>
+    <div id="view-settings" class="view hidden"></div>
+  </section>
+
+  <footer>Orbix Backup Vault · local-only decryption · keep one archive copy outside Telegram<span id="contentVer"></span></footer>
+</div>
+
+<script id="vault-core">
+"use strict";
+/* Orbix Backup Vault core — ORBIXBK3 archive crypto + parsing.
+   Runs in the browser and under Node 24 (WebCrypto + streams).
+   Exposes globalThis.OrbixVaultCore. */
+(function () {
+  const subtle = globalThis.crypto.subtle;
+  const te = new TextEncoder(), td = new TextDecoder();
+  const MAGIC = "ORBIXBK3", HEAD_LEN = 264;
+  const AAD_MASTER = "orbix-vault-master-key", AAD_DEK = "orbix-archive-dek";
+
+  // ---------- bytes ----------
+  const u8 = (b) => (b instanceof Uint8Array ? b : new Uint8Array(b));
+  function concat(parts) {
+    let n = 0; for (const p of parts) n += p.length;
+    const out = new Uint8Array(n); let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return out;
+  }
+  const b64 = (bytes) => {
+    let s = ""; const b = u8(bytes);
+    for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  };
+  const unb64 = (s) => {
+    const bin = atob(String(s || "")); const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const hex = (bytes) => Array.from(u8(bytes)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
+  async function sha256hex(bytes) {
+    return hex(new Uint8Array(await subtle.digest("SHA-256", u8(bytes))));
+  }
+
+  // ---------- SHA-256 / HMAC / PBKDF2 (for scrypt) ----------
+  const K256 = new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  function sha256(msg) {
+    const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const len = msg.length, bitLenHi = Math.floor(len / 0x20000000), bitLenLo = (len << 3) >>> 0;
+    const padded = new Uint8Array((((len + 9 + 63) >> 6) << 6));
+    padded.set(msg); padded[len] = 0x80;
+    const dv = new DataView(padded.buffer);
+    dv.setUint32(padded.length - 8, bitLenHi >>> 0); dv.setUint32(padded.length - 4, bitLenLo);
+    const w = new Uint32Array(64);
+    const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < padded.length; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15] >>> 3);
+        const s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2] >>> 10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) >>> 0;
+      }
+      let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K256[i] + w[i]) >>> 0;
+        const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) >>> 0;
+        h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+      }
+      H[0]=(H[0]+a)>>>0; H[1]=(H[1]+b)>>>0; H[2]=(H[2]+c)>>>0; H[3]=(H[3]+d)>>>0;
+      H[4]=(H[4]+e)>>>0; H[5]=(H[5]+f)>>>0; H[6]=(H[6]+g)>>>0; H[7]=(H[7]+h)>>>0;
+    }
+    const out = new Uint8Array(32); const odv = new DataView(out.buffer);
+    for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);
+    return out;
+  }
+  function hmacSha256(key, msg) {
+    let k = u8(key); if (k.length > 64) k = sha256(k);
+    const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+    for (let i = 0; i < 64; i++) { const b = i < k.length ? k[i] : 0; ipad[i] = b ^ 0x36; opad[i] = b ^ 0x5c; }
+    return sha256(concat([opad, sha256(concat([ipad, u8(msg)]))]));
+  }
+  function pbkdf2Sha256(password, salt, iterations, dkLen) {
+    const out = new Uint8Array(dkLen);
+    let off = 0, block = 1;
+    while (off < dkLen) {
+      const be = new Uint8Array(4); new DataView(be.buffer).setUint32(0, block);
+      let u = hmacSha256(password, concat([u8(salt), be]));
+      const t = new Uint8Array(u);
+      for (let i = 1; i < iterations; i++) { u = hmacSha256(password, u); for (let j = 0; j < 32; j++) t[j] ^= u[j]; }
+      out.set(t.subarray(0, Math.min(32, dkLen - off)), off);
+      off += 32; block++;
+    }
+    return out;
+  }
+
+  // ---------- scrypt (RFC 7914, Salsa20/8) ----------
+  function salsa208(block64) {
+    const x = new Uint32Array(16), orig = new Uint32Array(16);
+    const dv = new DataView(block64.buffer, block64.byteOffset, 64);
+    for (let i = 0; i < 16; i++) { x[i] = dv.getUint32(i * 4, true); orig[i] = x[i]; }
+    const R = (v, n) => (v << n) | (v >>> (32 - n));
+    for (let round = 0; round < 8; round += 2) {
+      x[4]  ^= R((x[0]  + x[12]) >>> 0, 7);  x[8]  ^= R((x[4]  + x[0])  >>> 0, 9);
+      x[12] ^= R((x[8]  + x[4])  >>> 0, 13); x[0]  ^= R((x[12] + x[8])  >>> 0, 18);
+      x[9]  ^= R((x[5]  + x[1])  >>> 0, 7);  x[13] ^= R((x[9]  + x[5])  >>> 0, 9);
+      x[1]  ^= R((x[13] + x[9])  >>> 0, 13); x[5]  ^= R((x[1]  + x[13]) >>> 0, 18);
+      x[14] ^= R((x[10] + x[6])  >>> 0, 7);  x[2]  ^= R((x[14] + x[10]) >>> 0, 9);
+      x[6]  ^= R((x[2]  + x[14]) >>> 0, 13); x[10] ^= R((x[6]  + x[2])  >>> 0, 18);
+      x[3]  ^= R((x[15] + x[11]) >>> 0, 7);  x[7]  ^= R((x[3]  + x[15]) >>> 0, 9);
+      x[11] ^= R((x[7]  + x[3])  >>> 0, 13); x[15] ^= R((x[11] + x[7])  >>> 0, 18);
+      x[1]  ^= R((x[0]  + x[3])  >>> 0, 7);  x[2]  ^= R((x[1]  + x[0])  >>> 0, 9);
+      x[3]  ^= R((x[2]  + x[1])  >>> 0, 13); x[0]  ^= R((x[3]  + x[2])  >>> 0, 18);
+      x[6]  ^= R((x[5]  + x[4])  >>> 0, 7);  x[7]  ^= R((x[6]  + x[5])  >>> 0, 9);
+      x[4]  ^= R((x[7]  + x[6])  >>> 0, 13); x[5]  ^= R((x[4]  + x[7])  >>> 0, 18);
+      x[11] ^= R((x[10] + x[9])  >>> 0, 7);  x[8]  ^= R((x[11] + x[10]) >>> 0, 9);
+      x[9]  ^= R((x[8]  + x[11]) >>> 0, 13); x[10] ^= R((x[9]  + x[8])  >>> 0, 18);
+      x[12] ^= R((x[15] + x[14]) >>> 0, 7);  x[13] ^= R((x[12] + x[15]) >>> 0, 9);
+      x[14] ^= R((x[13] + x[12]) >>> 0, 13); x[15] ^= R((x[14] + x[13]) >>> 0, 18);
+    }
+    const out = new Uint8Array(64); const odv = new DataView(out.buffer);
+    for (let i = 0; i < 16; i++) odv.setUint32(i * 4, (x[i] + orig[i]) >>> 0, true);
+    return out;
+  }
+  function blockMix(B, r) {
+    let X = B.subarray((2 * r - 1) * 64, 2 * r * 64);
+    const Y = new Array(2 * r);
+    for (let i = 0; i < 2 * r; i++) {
+      const t = new Uint8Array(64);
+      for (let j = 0; j < 64; j++) t[j] = X[j] ^ B[i * 64 + j];
+      X = salsa208(t); Y[i] = X;
+    }
+    const out = new Uint8Array(128 * r);
+    for (let i = 0; i < r; i++) out.set(Y[2 * i], i * 64);
+    for (let i = 0; i < r; i++) out.set(Y[2 * i + 1], (r + i) * 64);
+    return out;
+  }
+  function integerifyMod(B, r, N) {
+    const dv = new DataView(B.buffer, B.byteOffset + (2 * r - 1) * 64, 8);
+    const lo = dv.getUint32(0, true), hi = dv.getUint32(4, true);
+    return (lo % N + (hi % N) * (4294967296 % N)) % N;
+  }
+  function roMix(B, N, r) {
+    const V = new Array(N);
+    let X = new Uint8Array(B);
+    for (let i = 0; i < N; i++) { V[i] = X; X = blockMix(X, r); }
+    for (let i = 0; i < N; i++) {
+      const j = integerifyMod(X, r, N);
+      const t = new Uint8Array(X.length);
+      for (let k = 0; k < X.length; k++) t[k] = X[k] ^ V[j][k];
+      X = blockMix(t, r);
+    }
+    return X;
+  }
+  function scrypt(password, salt, N, r, p, dkLen) {
+    const B = pbkdf2Sha256(u8(password), u8(salt), 1, p * 128 * r);
+    for (let i = 0; i < p; i++) {
+      const chunk = roMix(B.subarray(i * 128 * r, (i + 1) * 128 * r), N, r);
+      B.set(chunk, i * 128 * r);
+    }
+    return pbkdf2Sha256(u8(password), B, 1, dkLen);
+  }
+
+  // ---------- WebCrypto helpers ----------
+  async function aesKey(raw) { return subtle.importKey("raw", u8(raw), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); }
+  async function aesDecrypt(keyRaw, iv, tag, ct, aad) {
+    const key = await aesKey(keyRaw);
+    const out = await subtle.decrypt(
+      { name: "AES-GCM", iv: u8(iv), additionalData: te.encode(aad), tagLength: 128 },
+      key, concat([u8(ct), u8(tag)]));
+    return new Uint8Array(out);
+  }
+  async function aesEncrypt(keyRaw, plain, aad) {
+    const key = await aesKey(keyRaw);
+    const iv = rand(12);
+    const out = new Uint8Array(await subtle.encrypt(
+      { name: "AES-GCM", iv, additionalData: te.encode(aad), tagLength: 128 }, key, u8(plain)));
+    return { iv, tag: out.subarray(out.length - 16), ct: out.subarray(0, out.length - 16) };
+  }
+  async function hkdf(ikm, salt, info, len = 32) {
+    const key = await subtle.importKey("raw", u8(ikm), { name: "HKDF" }, false, ["deriveBits"]);
+    const bits = await subtle.deriveBits(
+      { name: "HKDF", hash: "SHA-256", salt: u8(salt), info: te.encode(info) }, key, len * 8);
+    return new Uint8Array(bits);
+  }
+  async function hmacKey(keyRaw) {
+    return subtle.importKey("raw", u8(keyRaw), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  }
+  async function hmacSign(keyRaw, label) {
+    return new Uint8Array(await subtle.sign("HMAC", await hmacKey(keyRaw), te.encode(label)));
+  }
+
+  // ---------- X25519 ----------
+  const PKCS8_PREFIX = new Uint8Array([0x30,0x2e,0x02,0x01,0x00,0x30,0x05,0x06,0x03,0x2b,0x65,0x6e,0x04,0x22,0x04,0x20]);
+  const SPKI_PREFIX = new Uint8Array([0x30,0x2a,0x30,0x05,0x06,0x03,0x2b,0x65,0x6e,0x03,0x21,0x00]);
+  async function x25519Priv(raw32) {
+    return subtle.importKey("pkcs8", concat([PKCS8_PREFIX, u8(raw32)]), { name: "X25519" }, false, ["deriveBits"]);
+  }
+  async function x25519Pub(raw32) {
+    return subtle.importKey("spki", concat([SPKI_PREFIX, u8(raw32)]), { name: "X25519" }, false, []);
+  }
+  async function x25519Shared(privRaw, pubRaw) {
+    const bits = await subtle.deriveBits({ name: "X25519", public: await x25519Pub(pubRaw) }, await x25519Priv(privRaw), 256);
+    return new Uint8Array(bits);
+  }
+  async function x25519Generate() {
+    const kp = await subtle.generateKey({ name: "X25519" }, true, ["deriveBits"]);
+    const spki = new Uint8Array(await subtle.exportKey("spki", kp.publicKey));
+    const pkcs8 = new Uint8Array(await subtle.exportKey("pkcs8", kp.privateKey));
+    return { pubRaw: spki.subarray(spki.length - 32), privRaw: pkcs8.subarray(pkcs8.length - 32) };
+  }
+  async function eciesWrap(recipPubRaw, plain, aad) {
+    const eph = await x25519Generate();
+    const shared = await x25519Shared(eph.privRaw, recipPubRaw);
+    const kek = await hkdf(shared, eph.pubRaw, "orbix-ecies-v1:" + aad);
+    const w = await aesEncrypt(kek, plain, aad);
+    return { ephPub: eph.pubRaw, iv: w.iv, tag: w.tag, ct: w.ct };
+  }
+  async function eciesUnwrap(privRaw, blob, aad) {
+    const shared = await x25519Shared(privRaw, blob.ephPub);
+    const kek = await hkdf(shared, blob.ephPub, "orbix-ecies-v1:" + aad);
+    return aesDecrypt(kek, blob.iv, blob.tag, blob.ct, aad);
+  }
+
+  // ---------- gzip ----------
+  async function gunzip(bytes) {
+    const stream = new Blob([u8(bytes)]).stream().pipeThrough(new DecompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  async function gzip(bytes) {
+    const stream = new Blob([u8(bytes)]).stream().pipeThrough(new CompressionStream("gzip"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+
+  // ---------- recovery key text ----------
+  function parseRecoveryKey(text) {
+    const h = String(text || "").replace(/[^0-9a-fA-F]/g, "");
+    if (h.length !== 64) return null;
+    const out = new Uint8Array(32);
+    for (let i = 0; i < 32; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+    return out;
+  }
+  function formatRecoveryKey(bytes) {
+    return hex(bytes).toUpperCase().match(/.{1,4}/g).join("-");
+  }
+
+  // ---------- archive ----------
+  function parseArchiveHeader(buf) {
+    if (buf.length < HEAD_LEN + 4) throw new Error("This file is too small to be an Orbix backup archive.");
+    if (td.decode(buf.subarray(0, 8)) !== MAGIC) throw new Error("This is not an Orbix backup archive (.orbk).");
+    return {
+      saltP: buf.subarray(8, 24),
+      wMaster: { iv: buf.subarray(24, 36), tag: buf.subarray(36, 52), ct: buf.subarray(52, 84) },
+      wDek: { iv: buf.subarray(84, 96), tag: buf.subarray(96, 112), ct: buf.subarray(112, 144) },
+      wEcies: { ephPub: buf.subarray(144, 176), iv: buf.subarray(176, 188), tag: buf.subarray(188, 204), ct: buf.subarray(204, 236) },
+      iv: buf.subarray(236, 248), tag: buf.subarray(248, 264),
+      ct: buf.subarray(HEAD_LEN),
+    };
+  }
+  async function openPayload(head, dek) {
+    let plain;
+    try { plain = await gunzip(await aesDecrypt(dek, head.iv, head.tag, head.ct, MAGIC)); }
+    catch { throw new Error("Archive payload is corrupted."); }
+    if (plain.length < 4) throw new Error("Archive payload is corrupted.");
+    const headerLen = new DataView(plain.buffer, plain.byteOffset, 4).getUint32(0, false);
+    if (headerLen < 2 || headerLen > plain.length - 4) throw new Error("Archive header is corrupted.");
+    let header;
+    try { header = JSON.parse(td.decode(plain.subarray(4, 4 + headerLen))); }
+    catch { throw new Error("Archive header is corrupted."); }
+    if (!header || !Array.isArray(header.files)) throw new Error("Archive header is corrupted.");
+    let off = 4 + headerLen;
+    const files = new Map();
+    for (const f of header.files) {
+      if (!f || typeof f.path !== "string" || !Number.isInteger(f.size) || f.size < 0 || off + f.size > plain.length)
+        throw new Error("Archive file entry is corrupted: " + (f && f.path));
+      const data = plain.subarray(off, off + f.size);
+      if ((await sha256hex(data)) !== f.sha256) throw new Error("Archive file failed its integrity check: " + f.path);
+      files.set(f.path, new Uint8Array(data));
+      off += f.size;
+    }
+    return { header, files };
+  }
+
+  function atMs(at) {
+    if (typeof at === "number") return at;
+    const n = Date.parse(at);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function parseJsonFile(files, name) {
+    const raw = files.get(name);
+    if (!raw) return null;
+    try { return JSON.parse(td.decode(raw)); } catch { return null; }
+  }
+  function parseEvents(files) {
+    const raw = files.get("events.jsonl");
+    if (!raw) return [];
+    const out = [];
+    for (const line of td.decode(raw).split("\n")) {
+      if (!line.trim()) continue;
+      try { const e = JSON.parse(line); if (e && e.type) out.push(e); } catch {}
+    }
+    return out;
+  }
+  function deriveDirectory(events, directoryFile) {
+    if (directoryFile && (Array.isArray(directoryFile.users) || Array.isArray(directoryFile.bots))) {
+      return {
+        users: (directoryFile.users || []).map((u) => ({
+          uid: String(u.uid ?? u.id ?? ""), name: u.name || "", username: u.username || "",
+          firstSeen: atMs(u.firstSeen), lastSeen: atMs(u.lastSeen), eventCount: u.events ?? u.eventCount ?? 0,
+        })),
+        bots: (directoryFile.bots || []).map((b) => ({
+          botId: String(b.botId ?? ""), botUsername: b.botUsername || b.username || "",
+          botName: b.botName || b.name || "", ownerUid: String(b.ownerUid ?? b.ownerId ?? ""),
+          status: b.status === "paused" ? "paused"
+            : ["live", "configured", "active"].includes(b.status) ? "live" : (b.status || "live"),
+        })),
+      };
+    }
+    const users = new Map(), bots = new Map();
+    for (const e of events) {
+      const p = e.payload || {}, at = atMs(e.at);
+      if (typeof e.stream === "string" && e.stream.startsWith("user:")) {
+        const uid = e.stream.slice(5);
+        let u = users.get(uid);
+        if (!u) { u = { uid, name: "", username: "", firstSeen: at, lastSeen: at, eventCount: 0 }; users.set(uid, u); }
+        u.eventCount++;
+        if (at && (!u.firstSeen || at < u.firstSeen)) u.firstSeen = at;
+        if (at > u.lastSeen) u.lastSeen = at;
+        if (e.type === "user.seen") {
+          if (p.name) u.name = String(p.name);
+          if (p.username) u.username = String(p.username);
+        }
+      }
+      if (e.type === "tenant.configured" || e.type === "tenant_registered") {
+        const botId = String(p.botId ?? (typeof e.stream === "string" && e.stream.startsWith("tenant:") ? e.stream.slice(7) : ""));
+        if (!botId) continue;
+        const prev = bots.get(botId) || {};
+        bots.set(botId, {
+          botId,
+          botUsername: String(p.botUsername || p.username || prev.botUsername || ""),
+          botName: String(p.botName || p.name || p.title || prev.botName || ""),
+          ownerUid: String(p.ownerUid ?? p.ownerId ?? prev.ownerUid ?? ""),
+          status: prev.status === "paused" ? "paused" : "live",
+        });
+      }
+      if (e.type === "journey.bot_live" && p.botId) {
+        const botId = String(p.botId);
+        const prev = bots.get(botId) || { botId, botUsername: "", botName: "", ownerUid: "", status: "live" };
+        prev.botUsername = String(p.username || prev.botUsername || "");
+        prev.botName = String(p.name || prev.botName || "");
+        if (typeof e.stream === "string" && e.stream.startsWith("user:")) prev.ownerUid = e.stream.slice(5);
+        prev.status = "live";
+        bots.set(botId, prev);
+      }
+      if (e.type === "tenant.paused" && typeof e.stream === "string" && e.stream.startsWith("tenant:")) {
+        const botId = e.stream.slice(7);
+        const prev = bots.get(botId);
+        if (prev) prev.status = "paused";
+      }
+    }
+    // Enrich directory users with event counts when both exist.
+    return {
+      users: Array.from(users.values()).sort((a, b) => b.lastSeen - a.lastSeen),
+      bots: Array.from(bots.values()).sort((a, b) => String(a.botUsername).localeCompare(String(b.botUsername))),
+    };
+  }
+
+  async function unlock(bytes, creds) {
+    const buf = u8(bytes);
+    const head = parseArchiveHeader(buf);
+    let dek = null, masterKey = null, unlockedWith = null;
+    if (creds && creds.passphrase) {
+      try {
+        const kek = scrypt(te.encode(String(creds.passphrase)), head.saltP, 32768, 8, 1, 32);
+        masterKey = await aesDecrypt(kek, head.wMaster.iv, head.wMaster.tag, head.wMaster.ct, AAD_MASTER);
+        const masterKek = await hkdf(masterKey, te.encode("orbix-archive-v3"), "dek-wrap");
+        dek = await aesDecrypt(masterKek, head.wDek.iv, head.wDek.tag, head.wDek.ct, AAD_DEK);
+        unlockedWith = "passphrase";
+      } catch { dek = null; masterKey = null; }
+    }
+    let recoveryPriv = null;
+    if (!dek && creds && creds.recoveryKey) {
+      recoveryPriv = parseRecoveryKey(creds.recoveryKey);
+      if (!recoveryPriv) throw new Error("That recovery key does not look complete — it should be 16 groups of 4 characters.");
+      try {
+        dek = await eciesUnwrap(recoveryPriv, head.wEcies, AAD_DEK);
+        unlockedWith = "recovery";
+      } catch { dek = null; }
+    }
+    if (!dek) throw new Error("Wrong " + (creds && creds.recoveryKey ? "recovery key" : "passphrase") + " — this archive did not open. Check it and try again.");
+    const { header, files } = await openPayload(head, dek);
+    const backupKey = parseJsonFile(files, "backup-key.json");
+    if (!masterKey && recoveryPriv && backupKey && backupKey.recovery && backupKey.recovery.wrapped) {
+      const w = backupKey.recovery.wrapped;
+      masterKey = await eciesUnwrap(recoveryPriv,
+        { ephPub: unb64(w.ephPub), iv: unb64(w.iv), tag: unb64(w.tag), ct: unb64(w.ct) }, AAD_MASTER);
+    }
+    const events = parseEvents(files);
+    const directory = deriveDirectory(events, parseJsonFile(files, "directory.json"));
+    if (directory.users.length) {
+      const counts = new Map();
+      for (const e of events) if (typeof e.stream === "string" && e.stream.startsWith("user:")) {
+        const uid = e.stream.slice(5); counts.set(uid, (counts.get(uid) || 0) + 1);
+      }
+      for (const u of directory.users) if (!u.eventCount) u.eventCount = counts.get(u.uid) || 0;
+    }
+    const credRows = parseJsonFile(files, "vault-ciphertext.json");
+    return {
+      header, files, dek, masterKey, unlockedWith, events,
+      users: directory.users, bots: directory.bots,
+      credentials: Array.isArray(credRows) ? credRows : [],
+      settings: parseJsonFile(files, "backup-settings.json"),
+      index: parseJsonFile(files, "backup-index.json"),
+      backupKey,
+      _head: head,
+    };
+  }
+
+  async function decryptCredential(state, row) {
+    if (!state.masterKey) throw new Error("Master key unavailable in this unlock.");
+    const key = await hkdf(state.masterKey, te.encode(String(row.userId)), "orbix-vault-v1:" + row.kind);
+    const plain = await aesDecrypt(key, unb64(row.iv), unb64(row.tag), unb64(row.ciphertext),
+      String(row.userId) + ":" + row.kind);
+    return td.decode(plain);
+  }
+
+  // ---------- rebuild (rekey) ----------
+  async function fileManifest(list) {
+    const out = [];
+    for (const f of list) out.push({ path: f.path, size: f.buf.length, sha256: await sha256hex(f.buf) });
+    return out;
+  }
+  async function rebuild(state, mutate) {
+    const files = new Map(state.files);
+    const backupKey = JSON.parse(JSON.stringify(state.backupKey || { version: 3 }));
+    const parts = await mutate(backupKey);
+    files.set("backup-key.json", te.encode(JSON.stringify(backupKey, null, 2) + "\n"));
+    const order = state.header.files.map((f) => f.path);
+    const ordered = order.filter((p) => files.has(p)).map((p) => ({ path: p, buf: files.get(p) }));
+    const manifestEntries = await fileManifest(ordered.filter((f) => f.path !== "manifest.json"));
+    const manifest = {
+      version: 3, createdAt: state.header.createdAt, counts: state.header.counts,
+      files: manifestEntries,
+    };
+    files.set("manifest.json", te.encode(JSON.stringify(manifest, null, 2)));
+    const finalOrdered = order.filter((p) => files.has(p)).map((p) => ({ path: p, buf: files.get(p) }));
+    const header = {
+      version: 3, createdAt: state.header.createdAt, counts: state.header.counts,
+      recoveryPubFingerprint: parts.recoveryPubFingerprint || state.header.recoveryPubFingerprint,
+      files: await fileManifest(finalOrdered),
+    };
+    const headerBytes = te.encode(JSON.stringify(header));
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, headerBytes.length, false);
+    const plain = await gzip(concat([len, headerBytes, ...finalOrdered.map((f) => f.buf)]));
+    const enc = await aesEncrypt(state.dek, plain, MAGIC);
+    const head = state._head;
+    const saltP = parts.saltP || head.saltP;
+    const wMaster = parts.wMaster || head.wMaster;
+    const wEcies = parts.wEcies || head.wEcies;
+    const out = concat([
+      te.encode(MAGIC), saltP,
+      wMaster.iv, wMaster.tag, wMaster.ct,
+      head.wDek.iv, head.wDek.tag, head.wDek.ct,
+      wEcies.ephPub, wEcies.iv, wEcies.tag, wEcies.ct,
+      enc.iv, enc.tag, enc.ct,
+    ]);
+    return out;
+  }
+  const wrapJson = (w) => ({ iv: b64(w.iv), tag: b64(w.tag), ct: b64(w.ct) });
+  const eciesJson = (w) => ({ ephPub: b64(w.ephPub), iv: b64(w.iv), tag: b64(w.tag), ct: b64(w.ct) });
+
+  async function changePassphrase(state, newPassphrase) {
+    const p = String(newPassphrase || "");
+    if (p.length < 12) throw new Error("New passphrase must be at least 12 characters.");
+    if (!state.masterKey) throw new Error("Master key unavailable in this unlock.");
+    return rebuild(state, async (backupKey) => {
+      const salt = rand(16);
+      const kek = scrypt(te.encode(p), salt, 32768, 8, 1, 32);
+      const wMaster = await aesEncrypt(kek, state.masterKey, AAD_MASTER);
+      backupKey.version = 3;
+      backupKey.passphrase = {
+        salt: b64(salt),
+        verifier: b64(await hmacSign(kek, "orbix-backup-verify-v1")),
+        wrapped: wrapJson(wMaster),
+        setAt: new Date().toISOString(),
+      };
+      return { saltP: salt, wMaster };
+    });
+  }
+  async function rotateRecoveryKey(state) {
+    if (!state.masterKey) throw new Error("Master key unavailable in this unlock.");
+    const kp = await x25519Generate();
+    const wEcies = await eciesWrap(kp.pubRaw, state.dek, AAD_DEK);
+    const wrappedMaster = await eciesWrap(kp.pubRaw, state.masterKey, AAD_MASTER);
+    const bytes = await rebuild(state, async (backupKey) => {
+      backupKey.version = 3;
+      const nowIso = new Date().toISOString();
+      backupKey.recovery = {
+        scheme: "x25519-ecies-v1",
+        publicKey: b64(kp.pubRaw),
+        wrapped: eciesJson(wrappedMaster),
+        generatedAt: nowIso,
+        confirmedAt: nowIso,
+      };
+      return { wEcies, recoveryPubFingerprint: (await sha256hex(kp.pubRaw)).slice(0, 16) };
+    });
+    return { bytes, recoveryKey: formatRecoveryKey(kp.privRaw) };
+  }
+
+  globalThis.OrbixVaultCore = {
+    scrypt, sha256, hmacSha256, pbkdf2Sha256, hkdf, aesDecrypt, aesEncrypt,
+    x25519Shared, x25519Generate, eciesWrap, eciesUnwrap,
+    parseRecoveryKey, formatRecoveryKey, parseArchiveHeader,
+    unlock, decryptCredential, changePassphrase, rotateRecoveryKey,
+    deriveDirectory, parseEvents, atMs, b64, unb64, hex, sha256hex,
+  };
+})();
+</script>
+
+<script>
+"use strict";
+(function () {
+  const C = globalThis.OrbixVaultCore;
+  const $ = (id) => document.getElementById(id);
+  let fileBytes = null, fileName = "", state = null;
+  let unlockMode = "passphrase";
+  const timers = [];
+  let historyShown = 100, userHistShown = 200, currentUser = null;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmtDate = (ms) => ms ? new Date(ms).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—";
+  const fmtSize = (n) => n == null ? "—" : n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
+  function download(name, bytes, type) {
+    const mime = type || "application/octet-stream";
+    if (window.AndroidBridge && AndroidBridge.saveFile) {
+      const toB64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+      if (bytes instanceof Blob) { bytes.arrayBuffer().then((b) => AndroidBridge.saveFile(name, toB64(b), mime)); }
+      else if (typeof bytes === "string") { AndroidBridge.saveFile(name, toB64(new TextEncoder().encode(bytes).buffer), mime); }
+      else { AndroidBridge.saveFile(name, toB64(bytes.buffer ? bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) : bytes), mime); }
+      return;
+    }
+    const blob = bytes instanceof Blob ? bytes : new Blob([bytes], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  const td = new TextDecoder();
+
+  // ---------- unlock ----------
+  const drop = $("drop"), fileInput = $("fileInput");
+  function setFile(file) {
+    if (!file) return;
+    fileName = file.name;
+    $("dropName").textContent = "📦 " + file.name + " · " + fmtSize(file.size);
+    file.arrayBuffer().then((b) => { fileBytes = new Uint8Array(b); $("unlockBtn").disabled = false; });
+  }
+  drop.addEventListener("click", () => fileInput.click());
+  drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+  fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+  ["dragover", "dragenter"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (e) => setFile(e.dataTransfer.files && e.dataTransfer.files[0]));
+  function setMode(mode) {
+    unlockMode = mode;
+    $("tabPass").classList.toggle("active", mode === "passphrase");
+    $("tabRec").classList.toggle("active", mode === "recovery");
+    $("passPane").classList.toggle("hidden", mode !== "passphrase");
+    $("recPane").classList.toggle("hidden", mode !== "recovery");
+    $("unlockErr").style.display = "none";
+  }
+  $("tabPass").addEventListener("click", () => setMode("passphrase"));
+  $("tabRec").addEventListener("click", () => setMode("recovery"));
+  $("unlockBtn").addEventListener("click", async () => {
+    const btn = $("unlockBtn"), err = $("unlockErr");
+    err.style.display = "none";
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Unlocking…';
+    try {
+      const creds = unlockMode === "passphrase"
+        ? { passphrase: $("passInput").value }
+        : { recoveryKey: $("recInput").value };
+      state = await C.unlock(fileBytes, creds);
+      $("passInput").value = ""; $("recInput").value = "";
+      $("unlockView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("lockBtn").classList.remove("hidden");
+      renderAll();
+    } catch (e) {
+      err.textContent = e && e.message ? e.message : "Unlock failed.";
+      err.style.display = "block";
+    } finally {
+      btn.disabled = false; btn.textContent = "Unlock backup";
+    }
+  });
+  $("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("unlockBtn").click(); });
+  $("lockBtn").addEventListener("click", () => {
+    state = null; fileBytes = null; fileName = ""; currentUser = null;
+    timers.forEach(clearTimeout); timers.length = 0;
+    $("dropName").textContent = ""; $("unlockBtn").disabled = true;
+    $("appView").classList.add("hidden"); $("lockBtn").classList.add("hidden");
+    $("unlockView").classList.remove("hidden");
+    ["overview", "users", "bots", "creds", "history", "export", "settings"].forEach((v) => { $("view-" + v).innerHTML = ""; });
+  });
+
+  // ---------- nav ----------
+  $("mainNav").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-view]"); if (!b) return;
+    document.querySelectorAll("#mainNav button").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== "view-" + b.dataset.view));
+  });
+
+  function payloadSummary(e) {
+    const p = e.payload || {};
+    if (p.screen && typeof p.screen === "object") return "Screen: " + (p.screen.title || p.screen.id || "");
+    const parts = [];
+    const pick = (k, label) => { if (p[k] != null && p[k] !== "") parts.push((label || k) + ": " + String(p[k]).slice(0, 80)); };
+    pick("text"); pick("message"); pick("title"); pick("name"); pick("username", "@");
+    pick("kind"); pick("status"); pick("reason"); pick("productId", "product"); pick("orderId", "order");
+    if (p.totalStars != null) parts.push(p.totalStars + "⭐");
+    if (p.amountStars != null) parts.push(p.amountStars + "⭐");
+    if (p.botId) parts.push("bot " + p.botId);
+    if (p.priceStars != null) parts.push(p.priceStars + "⭐");
+    let s = parts.join(" · ");
+    if (!s) {
+      const keys = Object.keys(p).filter((k) => !["screen", "payload"].includes(k)).slice(0, 4);
+      s = keys.map((k) => k + ": " + String(typeof p[k] === "object" ? "…" : p[k]).slice(0, 60)).join(" · ");
+    }
+    return s.slice(0, 220);
+  }
+  function eventHtml(e) {
+    return '<div class="ev"><span class="ty">' + esc(e.type) + '</span> <span class="t">' +
+      esc(fmtDate(C.atMs(e.at))) + (e.stream ? " · " + esc(e.stream) : "") + '</span>' +
+      '<div class="p">' + esc(payloadSummary(e)) + "</div></div>";
+  }
+
+  // ---------- overview ----------
+  function renderOverview() {
+    const h = state.header, counts = h.counts || {};
+    const fileRows = h.files.map((f) =>
+      "<tr><td class=\"mono\">" + esc(f.path) + "</td><td>" + fmtSize(f.size) + "</td>" +
+      '<td><button class="btn ghost small" data-dl="' + esc(f.path) + '">Download</button></td></tr>').join("");
+    let histHtml = "";
+    if (Array.isArray(state.index) && state.index.length) {
+      histHtml = "<h3>Backup history</h3><div class=\"tblwrap\"><table><thead><tr><th>Date</th><th>File</th><th>Size</th><th>Verified</th><th>Sent</th></tr></thead><tbody>" +
+        state.index.slice().reverse().map((r) =>
+          "<tr><td>" + esc(fmtDate(C.atMs(r.at))) + "</td><td class=\"mono\">" + esc(r.file || "") + "</td><td>" + fmtSize(r.size) + "</td>" +
+          "<td>" + (r.verified ? '<span class="pill ok">verified</span>' : '<span class="pill warn">unverified</span>') + "</td>" +
+          "<td>" + (r.sent ? '<span class="pill ok">sent</span>' : '<span class="pill dim">not sent</span>') + "</td></tr>").join("") +
+        "</tbody></table></div>";
+    }
+    let schedHtml = "";
+    if (state.settings) {
+      const s = state.settings;
+      schedHtml = "<h3>Backup schedule</h3><p class=\"muted\">Frequency: <b>" + esc(s.frequency || "daily") + "</b> · Keep last: <b>" +
+        esc(s.retention ?? "—") + "</b> · Deliver to Telegram: <b>" + (s.deliver === false ? "off" : "on") + "</b>" +
+        (s.updatedAt ? " · updated " + esc(fmtDate(C.atMs(s.updatedAt))) : "") +
+        "<br>To change the schedule, open <b>Backup settings</b> in the Orbix bot — the bot runs the schedule and writes it into the next backup.</p>";
+    } else {
+      schedHtml = "<h3>Backup schedule</h3><p class=\"muted\">This archive predates schedule settings. The bot backs up daily; change frequency/retention in the bot's <b>Backup settings</b>.</p>";
+    }
+    $("view-overview").innerHTML =
+      '<div class="card"><h2>Archive overview</h2>' +
+      '<p class="muted">' + esc(fileName || "backup archive") + " · created " + esc(fmtDate(C.atMs(h.createdAt))) +
+      " · unlocked with " + (state.unlockedWith === "recovery" ? "recovery key" : "passphrase") + "</p>" +
+      '<div class="stats">' +
+      '<div class="stat"><div class="n">' + esc(counts.events ?? state.events.length) + '</div><div class="l">Events</div></div>' +
+      '<div class="stat"><div class="n">' + esc(counts.users ?? state.users.length) + '</div><div class="l">Users</div></div>' +
+      '<div class="stat"><div class="n">' + esc(counts.tenants ?? state.bots.length) + '</div><div class="l">Bots</div></div>' +
+      '<div class="stat"><div class="n">' + esc(counts.credentials ?? state.credentials.length) + '</div><div class="l">Credentials</div></div>' +
+      '<div class="stat"><div class="n">' + esc(counts.orders ?? 0) + '</div><div class="l">Orders</div></div>' +
+      "</div>" + schedHtml + histHtml +
+      "<h3>Files in this archive</h3><div class=\"tblwrap\"><table><thead><tr><th>File</th><th>Size</th><th></th></tr></thead><tbody>" +
+      fileRows + "</tbody></table></div></div>";
+    $("view-overview").querySelectorAll("[data-dl]").forEach((b) =>
+      b.addEventListener("click", () => download(b.dataset.dl, state.files.get(b.dataset.dl))));
+  }
+
+  // ---------- users ----------
+  function renderUsers() {
+    if (currentUser) return renderUserDetail(currentUser);
+    const rows = state.users.map((u) =>
+      '<tr class="clickable" data-uid="' + esc(u.uid) + '"><td><b>' + esc(u.name || "—") + "</b></td>" +
+      "<td>" + (u.username ? "@" + esc(u.username) : "—") + '</td><td class="mono">' + esc(u.uid) + "</td>" +
+      "<td>" + esc(fmtDate(u.firstSeen)) + "</td><td>" + esc(fmtDate(u.lastSeen)) + "</td><td>" + esc(u.eventCount) + "</td></tr>").join("");
+    $("view-users").innerHTML =
+      '<div class="card"><h2>Users (' + state.users.length + ')</h2><p class="muted">Tap a user to see their full history.</p>' +
+      '<div class="tblwrap"><table><thead><tr><th>Name</th><th>Username</th><th>ID</th><th>First seen</th><th>Last seen</th><th>Events</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6" class="muted">No users in this backup.</td></tr>') + "</tbody></table></div></div>";
+    $("view-users").querySelectorAll("[data-uid]").forEach((r) =>
+      r.addEventListener("click", () => { currentUser = r.dataset.uid; userHistShown = 200; renderUsers(); }));
+  }
+  function renderUserDetail(uid) {
+    const u = state.users.find((x) => x.uid === uid) || { uid, name: "", username: "" };
+    const evs = state.events.filter((e) => e.stream === "user:" + uid).slice().reverse();
+    const shown = evs.slice(0, userHistShown);
+    $("view-users").innerHTML =
+      '<div class="card"><button class="btn ghost small" id="backUsers">← All users</button>' +
+      "<h2 style=\"margin-top:12px\">" + esc(u.name || "User") + (u.username ? " @" + esc(u.username) : "") + '</h2>' +
+      '<p class="muted">ID <span class="mono">' + esc(uid) + "</span> · " + evs.length + " events · first seen " +
+      esc(fmtDate(u.firstSeen)) + " · last seen " + esc(fmtDate(u.lastSeen)) + "</p>" +
+      shown.map(eventHtml).join("") +
+      (evs.length > shown.length ? '<button class="btn ghost wide" id="moreUserEv">Show more (' + (evs.length - shown.length) + " remaining)</button>" : "") +
+      "</div>";
+    $("backUsers").addEventListener("click", () => { currentUser = null; renderUsers(); });
+    const more = $("moreUserEv");
+    if (more) more.addEventListener("click", () => { userHistShown += 200; renderUserDetail(uid); });
+  }
+
+  // ---------- bots ----------
+  function renderBots() {
+    const rows = state.bots.map((b) =>
+      "<tr><td><b>" + esc(b.botName || "—") + "</b></td><td>" + (b.botUsername ? "@" + esc(b.botUsername) : "—") +
+      '</td><td class="mono">' + esc(b.botId) + '</td><td class="mono">' + esc(b.ownerUid || "—") + "</td>" +
+      "<td>" + (b.status === "paused" ? '<span class="pill warn">paused</span>' : '<span class="pill ok">live</span>') + "</td></tr>").join("");
+    $("view-bots").innerHTML =
+      '<div class="card"><h2>Bots (' + state.bots.length + ')</h2>' +
+      '<div class="tblwrap"><table><thead><tr><th>Bot name</th><th>Username</th><th>Bot ID</th><th>Owner ID</th><th>Status</th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" class="muted">No hosted bots in this backup yet.</td></tr>') + "</tbody></table></div></div>";
+  }
+
+  // ---------- credentials ----------
+  function renderCreds() {
+    const rows = state.credentials.map((r, i) => {
+      const upd = r.updatedAt ? fmtDate(r.updatedAt * (r.updatedAt < 1e12 ? 1000 : 1)) : "—";
+      const status = r.status === "ok" ? '<span class="pill ok">ok</span>'
+        : r.status === "revoked" ? '<span class="pill bad">revoked</span>' : '<span class="pill dim">' + esc(r.status || "unknown") + "</span>";
+      return "<tr><td class=\"mono\">" + esc(r.userId) + "</td><td>" + esc(r.kind) + "</td>" +
+        "<td>••••" + esc(r.last4 || "") + "</td><td>" + status + "</td><td>" + esc(upd) + "</td>" +
+        '<td><button class="btn ghost small" data-reveal="' + i + '">Reveal</button><div id="reveal-' + i + '"></div></td></tr>';
+    }).join("");
+    $("view-creds").innerHTML =
+      '<div class="card"><h2>Credentials (' + state.credentials.length + ')</h2>' +
+      '<p class="muted">Values stay hidden. Reveal decrypts one credential on this device; it hides again after 30 seconds.</p>' +
+      '<div class="tblwrap"><table><thead><tr><th>User ID</th><th>Kind</th><th>Masked</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="6" class="muted">No credentials stored yet.</td></tr>') + "</tbody></table></div></div>";
+    $("view-creds").querySelectorAll("[data-reveal]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const i = Number(b.dataset.reveal), box = $("reveal-" + i);
+        if (box.innerHTML) { box.innerHTML = ""; return; }
+        b.disabled = true;
+        try {
+          const value = await C.decryptCredential(state, state.credentials[i]);
+          box.innerHTML = '<div class="revealbox"><div class="mono">' + esc(value) + '</div>' +
+            '<div class="rowbtns"><button class="btn small" data-copy>Copy</button>' +
+            '<span class="small">hides in 30s</span></div></div>';
+          box.querySelector("[data-copy]").addEventListener("click", async (ev) => {
+            try { await navigator.clipboard.writeText(value); ev.target.textContent = "Copied ✓"; } catch { ev.target.textContent = "Copy failed"; }
+          });
+          timers.push(setTimeout(() => { box.innerHTML = ""; }, 30000));
+        } catch (e) {
+          box.innerHTML = '<div class="revealbox" style="color:var(--bad)">' + esc(e.message || "Decrypt failed") + "</div>";
+        } finally { b.disabled = false; }
+      }));
+  }
+
+  // ---------- history ----------
+  function renderHistory() {
+    const types = Array.from(new Set(state.events.map((e) => e.type))).sort();
+    $("view-history").innerHTML =
+      '<div class="card"><h2>History (' + state.events.length + ' events)</h2>' +
+      '<div class="filters"><input type="search" id="hSearch" placeholder="Search text…">' +
+      '<select id="hType"><option value="">All types</option>' + types.map((t) => '<option>' + esc(t) + "</option>").join("") + "</select>" +
+      '<select id="hUser"><option value="">All users</option>' + state.users.map((u) => '<option value="' + esc(u.uid) + '">' + esc(u.name || u.uid) + "</option>").join("") + "</select></div>" +
+      '<div id="hList"></div><button class="btn ghost wide hidden" id="hMore">Show more</button></div>';
+    const apply = () => {
+      const q = $("hSearch").value.toLowerCase(), ty = $("hType").value, us = $("hUser").value;
+      let evs = state.events.slice().reverse();
+      if (ty) evs = evs.filter((e) => e.type === ty);
+      if (us) evs = evs.filter((e) => e.stream === "user:" + us);
+      if (q) evs = evs.filter((e) => (e.type + " " + payloadSummary(e) + " " + JSON.stringify(e.payload || {})).toLowerCase().includes(q));
+      const shown = evs.slice(0, historyShown);
+      $("hList").innerHTML = (shown.map(eventHtml).join("") || '<p class="muted">No events match.</p>') +
+        '<p class="small">Showing ' + shown.length + " of " + evs.length + "</p>";
+      const more = $("hMore");
+      more.classList.toggle("hidden", evs.length <= shown.length);
+      more.textContent = "Show more (" + (evs.length - shown.length) + " remaining)";
+    };
+    ["hSearch", "hType", "hUser"].forEach((id) => $(id).addEventListener("input", () => { historyShown = 100; apply(); }));
+    $("hMore").addEventListener("click", () => { historyShown += 100; apply(); });
+    apply();
+  }
+
+  // ---------- export ----------
+  function csvEscape(v) {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(headers, rows) {
+    return [headers.join(",")].concat(rows.map((r) => r.map(csvEscape).join(","))).join("\n") + "\n";
+  }
+  function renderExport() {
+    $("view-export").innerHTML =
+      '<div class="card"><h2>Export</h2><p class="muted">Downloads are generated on this device from the opened archive.</p>' +
+      '<div class="rowbtns">' +
+      '<button class="btn ghost" id="exUsersJson">users.json</button>' +
+      '<button class="btn ghost" id="exUsersCsv">users.csv</button>' +
+      '<button class="btn ghost" id="exBotsJson">bots.json</button>' +
+      '<button class="btn ghost" id="exCredsCsv">credentials.csv (no values)</button>' +
+      '<button class="btn ghost" id="exEvents">events.jsonl</button>' +
+      "</div><h3>Raw archive files</h3><div class=\"rowbtns\">" +
+      state.header.files.map((f) => '<button class="btn ghost small" data-raw="' + esc(f.path) + '">' + esc(f.path) + "</button>").join("") +
+      "</div></div>";
+    $("exUsersJson").addEventListener("click", () =>
+      download("users.json", JSON.stringify(state.users, null, 2), "application/json"));
+    $("exUsersCsv").addEventListener("click", () =>
+      download("users.csv", toCsv(["uid", "name", "username", "firstSeen", "lastSeen", "events"],
+        state.users.map((u) => [u.uid, u.name, u.username, u.firstSeen ? new Date(u.firstSeen).toISOString() : "", u.lastSeen ? new Date(u.lastSeen).toISOString() : "", u.eventCount])), "text/csv"));
+    $("exBotsJson").addEventListener("click", () =>
+      download("bots.json", JSON.stringify(state.bots, null, 2), "application/json"));
+    $("exCredsCsv").addEventListener("click", () =>
+      download("credentials.csv", toCsv(["userId", "kind", "masked", "status", "createdAt", "updatedAt"],
+        state.credentials.map((r) => [r.userId, r.kind, "••••" + (r.last4 || ""), r.status || "", r.createdAt || "", r.updatedAt || ""])), "text/csv"));
+    $("exEvents").addEventListener("click", () => {
+      const raw = state.files.get("events.jsonl");
+      if (raw) download("events.jsonl", raw, "application/x-ndjson");
+    });
+    $("view-export").querySelectorAll("[data-raw]").forEach((b) =>
+      b.addEventListener("click", () => download(b.dataset.raw, state.files.get(b.dataset.raw))));
+  }
+
+  // ---------- settings ----------
+  function renderSettings() {
+    const s = state.settings;
+    $("view-settings").innerHTML =
+      '<div class="card"><h2>Backup settings</h2>' +
+      (s ? '<p class="muted">Current schedule (from this archive): <b>' + esc(s.frequency || "daily") + "</b>, keep last <b>" +
+        esc(s.retention ?? "—") + "</b>, Telegram delivery <b>" + (s.deliver === false ? "off" : "on") + "</b>. " +
+        "Change it in the Orbix bot's <b>Backup settings</b> — the bot runs the schedule.</p>"
+        : '<p class="muted">Schedule: daily (default). Change frequency/retention in the Orbix bot\'s <b>Backup settings</b> — the bot runs the schedule.</p>') +
+      "<h3>Change passphrase</h3>" +
+      '<p class="muted">Creates a new archive locked with the new passphrase. Your recovery key keeps working. The bot keeps using the old passphrase until you set the new one there too (<span class="mono">/backuppass</span>).</p>' +
+      '<label for="newPass">New passphrase (12+ characters)</label><input type="password" id="newPass" autocomplete="new-password">' +
+      '<label for="newPass2">Repeat new passphrase</label><input type="password" id="newPass2" autocomplete="new-password">' +
+      '<button class="btn wide" id="changePassBtn">Create rekeyed archive</button>' +
+      '<div id="passErr" class="err"></div><div id="passOk" class="ok"></div>' +
+      "<h3>New recovery key</h3>" +
+      '<p class="muted">Generates a fresh recovery key and re-locks the archive to it. The old recovery key stops working on the new archive. Your passphrase keeps working.</p>' +
+      '<button class="btn ghost wide" id="rotateBtn">Generate new recovery key</button>' +
+      '<div id="rotateBox"></div><div id="rotErr" class="err"></div>' +
+      "</div>";
+    $("changePassBtn").addEventListener("click", async () => {
+      const err = $("passErr"), ok = $("passOk");
+      err.style.display = "none"; ok.style.display = "none";
+      const p1 = $("newPass").value, p2 = $("newPass2").value;
+      if (p1.length < 12) { err.textContent = "New passphrase must be at least 12 characters."; err.style.display = "block"; return; }
+      if (p1 !== p2) { err.textContent = "The two passphrases do not match."; err.style.display = "block"; return; }
+      const btn = $("changePassBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Rekeying…';
+      try {
+        const bytes = await C.changePassphrase(state, p1);
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        download("orbix2-backup-" + stamp + "-rekeyed.orbk", bytes);
+        ok.textContent = "✅ Rekeyed archive downloaded. It opens with your new passphrase and your existing recovery key. Set the same new passphrase in the bot with /backuppass so future backups use it too.";
+        ok.style.display = "block";
+        $("newPass").value = ""; $("newPass2").value = "";
+      } catch (e) { err.textContent = e.message || "Rekey failed."; err.style.display = "block"; }
+      finally { btn.disabled = false; btn.textContent = "Create rekeyed archive"; }
+    });
+    $("rotateBtn").addEventListener("click", async () => {
+      const err = $("rotErr"); err.style.display = "none";
+      const btn = $("rotateBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Generating…';
+      try {
+        const { bytes, recoveryKey } = await C.rotateRecoveryKey(state);
+        $("rotateBox").innerHTML =
+          '<p class="muted" style="margin-top:14px"><b>Your new recovery key — shown once.</b> Store it offline (paper, password manager). Anyone with this key + an archive can open it.</p>' +
+          '<div class="keyshow">' + esc(recoveryKey) + "</div>" +
+          '<div class="rowbtns"><button class="btn small" id="copyKeyBtn">Copy key</button></div>' +
+          '<label class="checkrow"><input type="checkbox" id="storedCheck"><span>I stored this key somewhere safe, offline.</span></label>' +
+          '<button class="btn wide" id="dlRotatedBtn" disabled>Download archive with new key</button>' +
+          '<p class="small">After downloading, replace your stored archive copy with this one. The old recovery key will not open it.</p>';
+        $("copyKeyBtn").addEventListener("click", async (ev) => {
+          try { await navigator.clipboard.writeText(recoveryKey); ev.target.textContent = "Copied ✓"; } catch { ev.target.textContent = "Copy failed — write it down"; }
+        });
+        $("storedCheck").addEventListener("change", (ev) => { $("dlRotatedBtn").disabled = !ev.target.checked; });
+        $("dlRotatedBtn").addEventListener("click", () => {
+          const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+          download("orbix2-backup-" + stamp + "-rekeyed.orbk", bytes);
+          $("rotateBox").innerHTML = '<div class="ok" style="display:block">✅ Archive downloaded. It opens with your new recovery key and your existing passphrase.</div>';
+        });
+      } catch (e) { err.textContent = e.message || "Rotation failed."; err.style.display = "block"; }
+      finally { btn.disabled = false; btn.textContent = "Generate new recovery key"; }
+    });
+  }
+
+  function renderAll() {
+    renderOverview(); renderUsers(); renderBots(); renderCreds(); renderHistory(); renderExport(); renderSettings();
+  }
+})();
+</script>
+<script>
+(function(){ try { var el = document.getElementById("contentVer"); if (el && window.AndroidBridge && AndroidBridge.contentVersion) el.textContent = " · Content v" + AndroidBridge.contentVersion() + " · App " + AndroidBridge.appVersion(); } catch(e){} })();
+</script>
+</body>
+</html>

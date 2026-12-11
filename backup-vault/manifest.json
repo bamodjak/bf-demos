@@ -3,7 +3,7 @@
   "contentUrl": "https://bamodjak.github.io/bf-demos/backup-vault/vault.html",
   "contentSha256": "994210dfb6b4a356f58a01aaa9bf8887f0ceab96e32f8c063f9f79c0c3884cbe",
   "apkVersion": 1,
-  "apkUrl": "https://bamodjak.github.io/bf-demos/backup-vault/BackupVault.apk",
+  "apkUrl": "https://bamodjak.github.io/bf-demos/backup-vault/BackupVault.apk.b64",
   "notes": "Backup Vault 1.0",
-  "signature": "n9UPbIM9sZcKFTKMtnU66krsIMEubiGIZk+BnSlJJkq1N3sX9oDV1Gnz8nWkE5AKAG5RJO/rQmGS0AtdjNxgDA=="
+  "signature": "ta+AClLE7uavfazkT1HoPQVLLE34noQLQ7eruoJPT33wzXQKzH/gCZ05r1S9NOvj/myAhGM6FaWHYR4jmL0bAg=="
 }
